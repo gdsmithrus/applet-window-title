@@ -1,10 +1,10 @@
 # Window Title Applet
 
-This is a Plasma 5 applet that shows the current window title and icon in your panels. This plasmoid is coming from [Latte land](https://phabricator.kde.org/source/latte-dock/repository/master/) but it can also support Plasma panels.
+A Plasma 6 applet that shows the current window title and icon in your panels. It was originally developed for [Latte Dock](https://invent.kde.org/plasma/latte-dock) and works in Plasma panels as well.
 
 <p align="center">
 <img src="https://i.imgur.com/Zdjshmt.png" width="580"><br/>
-<i>Window Title left to Plasma 5 global menu</i>
+<i>Window Title next to the Plasma global menu</i>
 </p>
 
 <p align="center">
@@ -17,17 +17,35 @@ This is a Plasma 5 applet that shows the current window title and icon in your p
 <i>Behavior Settings</i>
 </p>
 
+# Features
+
+- shows the application name or window title
+- optional window icon
+- per-screen last active window tracking
+- activity and virtual desktop filtering
+- optional placeholder text when no window is available
+
 # Requires
 
-- Plasma >= 5.8
-- KDeclarative
-- Kirigami2
+- Plasma >= 6.0
+- Qt >= 6.6
+- KF6 >= 6.0
 
 # Install
 
-This is a QML applet and as such it can be easily installed from Plasma 5 Widgets Explorer or alternative you can execute `kpackagetool5 -i .` in the root directory of the applet.
+Install the applet from the Plasma Widgets Explorer, or from the command line:
+
+```bash
+kpackagetool6 --type Plasma/Applet --install .
+```
+
+After installation, restart Plasma Shell:
+
+```bash
+systemctl --user restart plasma-plasmashell
+```
 
 # Authors
 
-- **George Smith** <georgy.smith.rus@gmail.com> — Plasma 6 maintenance
-- **Michail Vourlakos** — original author
+- **George Smith** <georgy.smith.rus@gmail.com> — Plasma 6 port
+- **Michail Vourlakos** — author
