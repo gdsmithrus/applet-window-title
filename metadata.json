@@ -2,6 +2,10 @@
     "KPlugin": {
         "Authors": [
             {
+                "Email": "georgy.smith.rus@gmail.com",
+                "Name": "George Smith"
+            },
+            {
                 "Email": "mvourlakos@gmail.com",
                 "Name": "Michail Vourlakos"
             }

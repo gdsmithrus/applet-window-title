@@ -25,8 +25,71 @@ import org.kde.taskmanager as TaskManager
 Item {
     id: plasmaTasksItem
 
-    readonly property bool existsWindowActive: root.activeTaskItem && tasksRepeater.count > 0 && (root.perScreenActive || activeTaskItem.isActive)
+    readonly property bool existsWindowActive: activeTaskItem !== null && activeTaskItem.isWindow && tasksRepeater.count > 0 && (root.perScreenActive || activeTaskItem.isActive)
     property Item activeTaskItem: null
+    property var activeHistory: []
+
+    function rememberActiveTask(task) {
+        if (!task || !task.isWindow) {
+            return;
+        }
+
+        const index = activeHistory.indexOf(task);
+        if (index >= 0) {
+            activeHistory.splice(index, 1);
+        }
+
+        activeHistory.unshift(task);
+        activeTaskItem = task;
+    }
+
+    function forgetTask(task) {
+        const index = activeHistory.indexOf(task);
+        if (index >= 0) {
+            activeHistory.splice(index, 1);
+        }
+
+        if (activeTaskItem === task) {
+            activeTaskItem = null;
+            Qt.callLater(plasmaTasksItem.chooseFallbackTask);
+        }
+    }
+
+    function isTaskInModel(task) {
+        for (let i = 0; i < tasksRepeater.count; ++i) {
+            if (tasksRepeater.itemAt(i) === task) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    function chooseFallbackTask() {
+        if (activeTaskItem && activeTaskItem.isWindow && isTaskInModel(activeTaskItem)) {
+            return;
+        }
+
+        activeTaskItem = null;
+
+        for (let i = 0; i < activeHistory.length; ++i) {
+            const task = activeHistory[i];
+            if (task && task.isWindow && isTaskInModel(task)) {
+                activeTaskItem = task;
+                return;
+            }
+        }
+
+        for (let i = 0; i < tasksRepeater.count; ++i) {
+            const task = tasksRepeater.itemAt(i);
+            if (task && task.isWindow) {
+                activeTaskItem = task;
+                return;
+            }
+        }
+    }
+
+    Component.onCompleted: chooseFallbackTask()
 
     function toggleMaximized() {
         if (activeTaskItem)
@@ -115,11 +178,17 @@ Item {
             id: tasksRepeater
 
             model: tasksModel
+            onCountChanged: {
+                if (!plasmaTasksItem.activeTaskItem) {
+                    Qt.callLater(plasmaTasksItem.chooseFallbackTask);
+                }
+            }
 
             Item {
                 id: task
 
                 readonly property string appName: modelAppName !== "" ? modelAppName : discoveredAppName
+                readonly property bool isWindow: IsWindow === true
                 readonly property bool isMinimized: IsMinimized === true ? true : false
                 readonly property bool isMaximized: IsMaximized === true ? true : false
                 readonly property bool isActive: IsActive === true ? true : false
@@ -199,17 +268,17 @@ Item {
 
                 onIsActiveChanged: {
                     if (isActive)
-                        plasmaTasksItem.activeTaskItem = task;
+                        plasmaTasksItem.rememberActiveTask(task);
 
                 }
                 onModelAppNameChanged: task.cleanupTitle()
                 onModelDisplayChanged: task.cleanupTitle()
-                Component.onCompleted: task.cleanupTitle()
-                Component.onDestruction: {
-                    if (plasmaTasksItem.lastActiveTaskItem === task)
-                        plasmaTasksItem.lastActiveTaskItem = null;
-
+                Component.onCompleted: {
+                    task.cleanupTitle();
+                    if (isActive)
+                        plasmaTasksItem.rememberActiveTask(task);
                 }
+                Component.onDestruction: plasmaTasksItem.forgetTask(task)
             }
 
         }

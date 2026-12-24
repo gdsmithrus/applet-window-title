@@ -84,7 +84,7 @@ GridLayout {
             anchors.leftMargin: plasmoid.formFactor === PlasmaCore.Types.Vertical ? thickMargin : 0
             anchors.rightMargin: plasmoid.formFactor === PlasmaCore.Types.Vertical ? thickMargin : 0
             roundToIconSize: !root.isInLatte
-            source: existsWindowActive ? activeTaskItem.icon : fullActivityInfo.icon
+            source: existsWindowActive && activeTaskItem ? activeTaskItem.icon : fullActivityInfo.icon
         }
 
     }
@@ -198,7 +198,7 @@ GridLayout {
 
                     if (plasmoid.configuration.style === 2 || plasmoid.configuration.style === 3) {
                         //ApplicationTitle
-                        if (activeTaskItem.appName !== activeTaskItem.title && activeTaskItem.appName !== "" && activeTaskItem.title !== "")
+                        if (activeTaskItem && activeTaskItem.appName !== activeTaskItem.title && activeTaskItem.appName !== "" && activeTaskItem.title !== "")
                             return " – ";
 
                     }

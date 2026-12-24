@@ -79,9 +79,9 @@ PlasmoidItem {
             return Infinity;
     }
     readonly property int implicitTitleLength: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? metricsContents.width : metricsContents.height
-    readonly property bool existsWindowActive: windowInfoLoader.item && windowInfoLoader.item.existsWindowActive
-    readonly property bool isActiveWindowPinned: existsWindowActive && activeTaskItem.isOnAllDesktops
-    readonly property bool isActiveWindowMaximized: existsWindowActive && activeTaskItem.isMaximized
+    readonly property bool existsWindowActive: activeTaskItem !== null && windowInfoLoader.item && windowInfoLoader.item.existsWindowActive
+    readonly property bool isActiveWindowPinned: activeTaskItem !== null && existsWindowActive && activeTaskItem.isOnAllDesktops
+    readonly property bool isActiveWindowMaximized: activeTaskItem !== null && existsWindowActive && activeTaskItem.isMaximized
     readonly property Item activeTaskItem: windowInfoLoader.item.activeTaskItem
     property string fallBackText: {
         if (!plasmoid.configuration.filterActivityInfo)
@@ -240,7 +240,7 @@ PlasmoidItem {
         id: contentsTooltip
 
         readonly property string text: {
-            if (!existsWindowActive || !plasmoid.configuration.showTooltip || broadcaster.cooperationEstablished)
+            if (!existsWindowActive || !activeTaskItem || !plasmoid.configuration.showTooltip || broadcaster.cooperationEstablished)
                 return "";
 
             if (plasmoid.configuration.style === 0) {
@@ -272,7 +272,7 @@ PlasmoidItem {
                 Layout.minimumHeight: Kirigami.Units.iconSizes.medium
                 Layout.maximumWidth: Layout.minimumWidth
                 Layout.maximumHeight: Layout.minimumHeight
-                source: existsWindowActive ? activeTaskItem.icon : fullActivityInfo.icon
+                source: existsWindowActive && activeTaskItem ? activeTaskItem.icon : fullActivityInfo.icon
                 visible: !plasmoid.configuration.showIcon
             }
 
